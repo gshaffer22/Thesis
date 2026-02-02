@@ -1,0 +1,397 @@
+# Visualizations and Statistical Calculations for Prasat Baset Ceramic Typology 
+## Boxplots and Summary Statistics 
+Converting the CSV file to a named and read file in R & checking the column names 
+```{r}
+Typology_CSV <- read.csv("Typology.csv")
+colnames(Typology_CSV)
+```
+Checking the column types
+```{r}
+str(Typology_CSV)
+```
+Checking if the column for diameter is a factor before converting it to numeric
+```{r}
+is.factor(Typology_CSV$Diameter..in.cm.)
+```
+Converting diameter to numeric
+```{r}
+Typology_CSV$Diameter..in.cm. <- as.numeric(as.character(Typology_CSV$Diameter..in.cm.))
+```
+Making a boxplot for the diameter by class
+```{r}
+# Make a standard box plot
+boxplot(Diameter..in.cm. ~ Class.,
+        data = Typology_CSV,
+        col   = "lightblue",
+        main  = "Diameter by Class",
+        xlab  = "Class",
+        ylab  = "Diameter (cm)")
+```
+Converting rim thickness to numeric
+```{r}
+Typology_CSV$Thickness.of.the.rim..mm....0.03.mm. <- as.numeric(as.character(Typology_CSV$Thickness.of.the.rim..mm....0.03.mm.))
+
+```
+Boxplot for rim thicknesss by class
+```{r}
+boxplot(Thickness.of.the.rim..mm....0.03.mm. ~ Class.,
+        data = Typology_CSV,
+        col   = "#6BAED6",
+        main  = "Rim Thickness By Class",
+        xlab  = "Class",
+        ylab  = "Rim Thickness (mm)")
+
+```
+Converting upper body thickness to numeric
+```{r}
+Typology_CSV$Thickness.of.the.body..upper <- as.numeric(as.character(Typology_CSV$Thickness.of.the.body..upper))
+```
+Creating a boxplot for upper body thickness by class
+```{r}
+boxplot(Thickness.of.the.body..upper ~ Class.,
+        data = Typology_CSV,
+        col   = "deepskyblue3",
+        main  = "Thickness of Upper Body By Class",
+        xlab  = "Class",
+        ylab  = "Upper Body Thickness (mm)")
+```
+
+Loading package to complete group based summary statistics by class
+```{r}
+library(dplyr)
+```
+##Completing the summary statistics by class
+Rim thickness summary statistics by class
+```{r}
+Typology_CSV %>%
+  mutate(rim_thickness = as.numeric(Thickness.of.the.rim..mm....0.03.mm.)) %>%
+  mutate(rim_thickness = na_if(Thickness.of.the.rim..mm....0.03.mm., 0)) %>%
+  group_by(Class.) %>%
+  summarise(
+    mean_thickness   = mean(rim_thickness, na.rm = TRUE),
+    median_thickness = median(rim_thickness, na.rm = TRUE),
+    sd_thickness     = sd(rim_thickness, na.rm = TRUE)
+  )
+
+```
+
+Diameter summary statistics by class
+```{r}
+
+Typology_CSV %>%
+  mutate(
+    diameter = as.numeric(Diameter..in.cm.),
+    diameter = na_if(diameter, 0)
+  ) %>%
+  group_by(Class.) %>%
+  summarise(
+    mean_diameter   = mean(diameter, na.rm = TRUE),
+    median_diameter = median(diameter, na.rm = TRUE),
+    sd_diameter     = sd(diameter, na.rm = TRUE)
+  )
+
+```
+
+Upper body thickness summary statistics by class
+```{r}
+Typology_CSV %>%
+  mutate(
+    body_thickness = as.numeric(Thickness.of.the.body..upper),
+    body_thickness = na_if(body_thickness, 0)
+  ) %>%
+  group_by(Class.) %>%
+  summarise(
+    mean_body   = mean(body_thickness, na.rm = TRUE),
+    median_body = median(body_thickness, na.rm = TRUE),
+    sd_body     = sd(body_thickness, na.rm = TRUE)
+  )
+
+```
+
+Reading and uploading the CSV for the typology with time data attatched
+```{r}
+Time_CSV <- read.csv("Time_Typology.csv")
+colnames(Time_CSV)
+```
+
+Checking the types of the columns in the time dataset 
+```{r}
+str(Time_CSV)
+
+```
+
+Getting the unique values in the type column 
+```{r}
+unique(Time_CSV$Type)
+
+```
+
+Accessing the ggplot library
+```{r}
+library(ggplot2)
+```
+
+Accessing packages for colorways 
+```{r}
+library(khroma)
+library(scico)
+library(ggsci)
+```
+
+## Analyzing class, type, and trench distribution by time period
+Analyzing class by time period 
+```{r}
+Time_CSV$Time <- factor(
+  Time_CSV$Time,
+  levels = c("LateIron", "PreAngkor", "EarlyAngkor", "LateAngkor")
+)
+
+ggplot(Time_CSV, aes(x = Time, fill = factor(Class))) +
+    scale_x_discrete(labels = c(
+    LateIron = "Late Iron Age",
+    PreAngkor = "Pre-Angkor",
+    EarlyAngkor = "Early Angkor",
+    LateAngkor = "Late Angkor"
+  )) +
+  ggtitle("Classes by Time Period") + 
+  xlab("Time Period") + 
+  ylab("Class Presence") + 
+  labs(fill = "Class Type") +
+  theme_bw() +
+  scale_fill_scico_d(palette = "cork")  +
+  geom_bar()
+
+```
+
+Analyzing class by time period with percentages 
+```{r}
+Time_CSV$Time <- factor(
+  Time_CSV$Time,
+  levels = c("LateIron", "PreAngkor", "EarlyAngkor", "LateAngkor")
+)
+
+ggplot(Time_CSV, aes(x = Time, fill = factor(Class))) +
+    scale_x_discrete(labels = c(
+    LateIron = "Late Iron Age",
+    PreAngkor = "Pre-Angkor",
+    EarlyAngkor = "Early Angkor",
+    LateAngkor = "Late Angkor"
+  )) +
+  geom_bar(position = "fill", width = 0.6) +
+  ggtitle("Class by Time Period") + 
+  xlab("Time Period") + 
+  ylab("Percentage") + 
+  labs(fill = "Class") +
+  theme_bw() +
+  scale_fill_scico_d(palette = "cork") +
+  scale_y_continuous(labels = scales::percent)
+
+
+```
+
+Analyzing type by time period 
+```{r}
+Time_CSV$Time <- factor(
+  Time_CSV$Time,
+  levels = c("LateIron", "PreAngkor", "EarlyAngkor", "LateAngkor")
+)
+
+
+ggplot(Time_CSV, aes(x = Time, fill = factor(Type))) +
+    scale_x_discrete(labels = c(
+    LateIron = "Late Iron Age",
+    PreAngkor = "Pre-Angkor",
+    EarlyAngkor = "Early Angkor",
+    LateAngkor = "Late Angkor"
+  )) +
+  ggtitle("Type by Time Period") + 
+  xlab("Time Period") + 
+  ylab("Type Presence") + 
+  labs(fill = "Type") +
+  theme_bw() +
+  scale_fill_d3("category20") +
+  geom_bar()
+
+```
+
+Analyzing type by time period with percentages
+```{r}
+Time_CSV$Time <- factor(
+  Time_CSV$Time,
+  levels = c("LateIron", "PreAngkor", "EarlyAngkor", "LateAngkor")
+)
+
+ggplot(Time_CSV, aes(x = Time, fill = factor(Type))) +
+    scale_x_discrete(labels = c(
+    LateIron = "Late Iron Age",
+    PreAngkor = "Pre-Angkor",
+    EarlyAngkor = "Early Angkor",
+    LateAngkor = "Late Angkor"
+  )) +
+  geom_bar(position = "fill", width = 0.8) +
+  ggtitle("Type by Time Period") + 
+  xlab("Time Period") + 
+  ylab("Percentage") + 
+  labs(fill = "Type") +
+  theme_bw() +
+  scale_fill_d3("category20") +
+  scale_y_continuous(labels = scales::percent)
+
+
+```
+Making a chart for class type 
+```{r}
+table(Typology_CSV$Class., Typology_CSV$Type)
+
+```
+
+Analyzing type within classes
+```{r}
+Typology_CSV$Class. <- factor(Typology_CSV$Class.)
+Typology_CSV$Type  <- factor(Typology_CSV$Type)
+
+ggplot(Typology_CSV, aes(x = Class., fill = Type)) +
+  ggtitle("Type Within Classes") + 
+  xlab("Class") + 
+  ylab("Type Count") + 
+  labs(fill = "Type") +
+  theme_bw() +
+  scale_fill_d3("category20") +
+  geom_bar()
+
+```
+
+Analyzing type within classes by percentage 
+```{r}
+Typology_CSV$Class. <- factor(Typology_CSV$Class.)
+Typology_CSV$Type  <- factor(Typology_CSV$Type)
+
+ggplot(Typology_CSV, aes(x = Class., fill = Type)) +
+  geom_bar(position = "fill", width = 0.6) +
+  ggtitle("Type Within Classes") + 
+  xlab("Class") + 
+  ylab("Type Count") + 
+  labs(fill = "Type") +
+  theme_bw() +
+  scale_fill_d3("category20") +
+  scale_y_continuous(labels = scales::percent)
+
+```
+
+Analyzing class by trench
+```{r}
+Typology_CSV$Class. <- factor(Typology_CSV$Class.)
+Typology_CSV$Trench  <- factor(Typology_CSV$Trench)
+
+ggplot(Typology_CSV, aes(x = Trench, fill = Class.)) +
+  ggtitle("Class Distribution by Trench") + 
+  xlab("Trench Number") + 
+  ylab("Count") + 
+  labs(fill = "Class") +
+  theme_bw() +
+  scale_fill_scico_d(palette = "cork")  +
+  geom_bar()
+
+```
+Analyzing class by trench with percentages 
+```{r}
+Typology_CSV$Class. <- factor(Typology_CSV$Class.)
+Typology_CSV$Trench  <- factor(Typology_CSV$Trench)
+
+ggplot(Typology_CSV, aes(x = Trench, fill = Class.)) +
+  geom_bar(position = "fill", width = 0.6) +
+  ggtitle("Class Distribution by Trench") + 
+  xlab("Trench Number") + 
+  ylab("Count") + 
+  labs(fill = "Class") +
+  theme_bw() +
+  scale_fill_scico_d(palette = "cork")  +
+  scale_y_continuous(labels = scales::percent)
+
+
+```
+
+Analyzing type by Trench  
+```{r}
+Typology_CSV$Type <- factor(Typology_CSV$Type)
+Typology_CSV$Trench  <- factor(Typology_CSV$Trench)
+
+ggplot(Typology_CSV, aes(x = Trench, fill = Type)) +
+  ggtitle("Type Within Trenches") + 
+  xlab("Trench Number") + 
+  ylab("Type Count") + 
+  labs(fill = "Type") +
+  theme_bw() +
+  scale_fill_d3("category20")  +
+  geom_bar()
+
+```
+
+Analyzing Type by Trench with percentage scale 
+```{r}
+Typology_CSV$Type <- factor(Typology_CSV$Type)
+Typology_CSV$Trench  <- factor(Typology_CSV$Trench)
+
+ggplot(Typology_CSV, aes(x = Trench, fill = Type)) +
+  geom_bar(position = "fill", width = 0.6) +
+  ggtitle("Type by Trench") + 
+  xlab("Trench Number") + 
+  ylab("Percentage") + 
+  labs(fill = "Type") +
+  theme_bw() +
+  scale_fill_d3("category20")  +
+  scale_y_continuous(labels = scales::percent)
+
+```
+
+Another table to analyze time and trench in a different way 
+```{r}
+table(Time_CSV$Trench, Time_CSV$Time)
+
+```
+Time periods present in each trench
+```{r}
+Time_CSV$Trench <- factor(Time_CSV$Trench)
+Time_CSV$Time  <- factor(Time_CSV$Time)
+
+ggplot(Time_CSV, aes(x = Trench, fill = Time)) +
+  ggtitle("Time Periods Present by Trench") + 
+  xlab("Trench Number") + 
+  ylab("Time Period Presence Count") + 
+  labs(fill = "Time Period") +
+  theme_bw() +
+  scale_fill_scico_d(palette = "glasgow")   +
+  geom_bar()
+
+
+```
+
+## Statistical testing of typology classes
+diameter + class correlation 
+```{r}
+Typology_CSV$Class. <- as.numeric(as.character(Typology_CSV$Class.))
+Typology_CSV$Diameter..in.cm <- as.numeric(as.character(Typology_CSV$Diameter..in.cm))
+
+kruskal.test(Diameter..in.cm ~ Class., data = Typology_CSV)
+
+```
+
+rim thickness + class correlation
+```{r}
+Typology_CSV$Class. <- as.numeric(as.character(Typology_CSV$Class.))
+Typology_CSV$Thickness.of.the.rim..mm....0.03.mm <- as.numeric(as.character(Typology_CSV$Thickness.of.the.rim..mm....0.03.mm))
+
+kruskal.test(Thickness.of.the.rim..mm....0.03.mm ~ Class., data = Typology_CSV)
+
+```
+
+upper body thickness + class correlation 
+```{r}
+Typology_CSV$Class. <- as.numeric(as.character(Typology_CSV$Class.))
+Typology_CSV$Thickness.of.the.body..upper <- as.numeric(as.character(Typology_CSV$Thickness.of.the.body..upper))
+
+kruskal.test(Thickness.of.the.body..upper ~ Class., data = Typology_CSV)
+
+```
+
+
